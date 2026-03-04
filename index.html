@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>DIP清潔工時實驗 - IE驗證工具</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; background: #f4f4f4; }
+        .btn { padding: 20px 40px; font-size: 24px; margin: 10px; cursor: pointer; border-radius: 10px; border: none; }
+        .start { background: #4CAF50; color: white; }
+        .brush { background: #2196F3; color: white; }
+        .end { background: #f44336; color: white; }
+        #timer, #counter { font-size: 48px; font-weight: bold; margin: 20px; }
+        table { margin: 20px auto; border-collapse: collapse; width: 80%; background: white; }
+        th, td { border: 1px solid #ddd; padding: 8px; }
+    </style>
+</head>
+<body>
+    <h1>DIP 清潔刷拭次數</h1>
+    <div id="timer">時間：0.00 秒</div>
+    <div id="counter">刷拭次數：0</div>
+    
+    <button class="btn start" onclick="startTest()">開始 (拿起板子)</button>
+    <button class="btn brush" onclick="countBrush()" id="brushBtn" disabled>刷一次 (Click)</button>
+    <button class="btn end" onclick="endTest()" id="endBtn" disabled>結束 (放回靜電箱)</button>
+
+    <div id="resultArea">
+        <h3>實驗數據 Log (可複製到 Excel)</h3>
+        <table id="logTable">
+            <thead>
+                <tr><th>序號</th><th>刷拭次數</th><th>總工時(s)</th><th>判定(待檢)</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        let startTime, timerInterval, brushCount = 0;
+        function startTest() {
+            startTime = Date.now();
+            brushCount = 0;
+            document.getElementById('counter').innerText = "刷拭次數：0";
+            document.getElementById('brushBtn').disabled = false;
+            document.getElementById('endBtn').disabled = false;
+            timerInterval = setInterval(() => {
+                let diff = (Date.now() - startTime) / 1000;
+                document.getElementById('timer').innerText = `時間：${diff.toFixed(2)} 秒`;
+            }, 50);
+        }
+        function countBrush() { brushCount++; document.getElementById('counter').innerText = `刷拭次數：${brushCount}`; }
+        function endTest() {
+            clearInterval(timerInterval);
+            let totalTime = (Date.now() - startTime) / 1000;
+            let table = document.getElementById('logTable').getElementsByTagName('tbody')[0];
+            let row = table.insertRow(0);
+            row.innerHTML = `<td>${table.rows.length}</td><td>${brushCount}</td><td>${totalTime.toFixed(2)}</td><td>[ ] 合格 [ ] 不合格</td>`;
+            document.getElementById('brushBtn').disabled = true;
+            document.getElementById('endBtn').disabled = true;
+        }
+    </script>
+</body>
+</html>
